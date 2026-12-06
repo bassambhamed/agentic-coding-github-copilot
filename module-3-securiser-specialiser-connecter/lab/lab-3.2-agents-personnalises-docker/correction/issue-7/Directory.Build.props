@@ -1,0 +1,14 @@
+<Project>
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <!-- Images de conteneur construites par le SDK (dotnet publish /t:PublishContainer) :
+       image de base Ubuntu chiseled, sans shell ni gestionnaire de paquets, utilisateur non root. -->
+  <PropertyGroup>
+    <ContainerFamily>noble-chiseled</ContainerFamily>
+  </PropertyGroup>
+</Project>

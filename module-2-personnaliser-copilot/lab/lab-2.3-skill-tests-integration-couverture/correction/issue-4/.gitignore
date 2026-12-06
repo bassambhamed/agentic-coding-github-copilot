@@ -1,0 +1,17 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# IDE
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Tests et couverture
+TestResults/
+coverage-report/

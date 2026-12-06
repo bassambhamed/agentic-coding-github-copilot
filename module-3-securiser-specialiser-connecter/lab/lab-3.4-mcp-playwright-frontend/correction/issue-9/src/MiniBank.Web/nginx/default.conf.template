@@ -1,0 +1,33 @@
+# Gabarit lu au démarrage par l'image nginx : ${MINIBANK_API_URL} est remplacé par la variable d'environnement.
+server {
+    listen 8080;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+    index index.html;
+
+    # Les appels d'API vont à la gateway, comme en développement (proxy.conf.json).
+    location /api/ {
+        proxy_pass ${MINIBANK_API_URL};
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    # Sonde de l'orchestrateur : répond sans dépendre de l'API.
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # Routes de l'application : tout chemin inconnu sert index.html, le routeur Angular prend le relais.
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    location = /index.html {
+        add_header Cache-Control "no-cache";
+    }
+}

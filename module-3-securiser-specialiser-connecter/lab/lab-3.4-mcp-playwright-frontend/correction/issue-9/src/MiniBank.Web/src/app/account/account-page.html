@@ -1,0 +1,107 @@
+@switch (state()) {
+  @case ('loading') {
+    <p role="status">Chargement du compte…</p>
+  }
+  @case ('error') {
+    <h1>Compte {{ accountId() }}</h1>
+    <div role="alert" class="alert">
+      @if (notFound()) {
+        <p>Le compte {{ accountId() }} est introuvable.</p>
+      } @else {
+        <p>Le compte {{ accountId() }} n'a pas pu être chargé.</p>
+        <button type="button" (click)="load(accountId())">Réessayer</button>
+      }
+    </div>
+  }
+  @case ('ready') {
+    @if (account(); as account) {
+      <div class="page-header">
+        <h1>Compte {{ account.id }} <small>{{ account.iban }}</small></h1>
+        <p class="lead">Solde : <strong>{{ account.balance | number: '1.2-2' }} {{ account.currency }}</strong></p>
+        <a [routerLink]="['/transfer']" [queryParams]="{ from: account.id }">Nouveau virement depuis ce compte</a>
+      </div>
+
+      <div class="columns">
+        <section aria-labelledby="releve">
+          <h2 id="releve">Relevé</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Libellé</th>
+                <th scope="col" class="num">Montant</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (line of statement()?.lines; track $index) {
+                <tr>
+                  <td>{{ line.bookedAt | date: 'dd/MM/yyyy HH:mm' }}</td>
+                  <td>{{ line.label }}</td>
+                  <td class="num" [class.negative]="line.amount < 0" [class.positive]="line.amount >= 0">
+                    {{ line.amount | number: '1.2-2' }} {{ statement()?.currency }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </section>
+
+        <section aria-labelledby="virements">
+          <h2 id="virements">Virements émis</h2>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Date</th>
+                <th scope="col">Vers</th>
+                <th scope="col" class="num">Montant</th>
+                <th scope="col" class="num">Frais</th>
+                <th scope="col">Référence</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (t of history()?.items; track t.id) {
+                <tr>
+                  <td>{{ t.bookedAt | date: 'dd/MM/yyyy' }}</td>
+                  <td>{{ t.targetAccountId }}</td>
+                  <td class="num">{{ t.amount | number: '1.2-2' }} {{ t.sourceCurrency }}</td>
+                  <td class="num">{{ t.fee | number: '1.2-2' }}</td>
+                  @let reference = splitReference(t.reference);
+                  <td>
+                    @if (reference.prefix) {
+                      <strong>{{ reference.prefix }}</strong>
+                    }{{ reference.rest }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+
+          @switch (historyState()) {
+            @case ('loading') {
+              <p role="status">Chargement des virements…</p>
+            }
+            @case ('error') {
+              <div role="alert" class="alert">
+                <p>Les virements n'ont pas pu être chargés.</p>
+                <button type="button" (click)="loadTransfers(page())">Réessayer</button>
+              </div>
+            }
+            @case ('ready') {
+              @if (!history()?.items?.length) {
+                <p class="empty">Aucun virement émis depuis ce compte.</p>
+              }
+            }
+          }
+
+          <nav class="pager" aria-label="Pages des virements émis">
+            <button type="button" aria-label="Page précédente" [disabled]="page() === 1"
+                    (click)="loadTransfers(page() - 1)">&larr;</button>
+            <span>Page {{ page() }}</span>
+            <button type="button" aria-label="Page suivante" [disabled]="!history()?.hasMore"
+                    (click)="loadTransfers(page() + 1)">&rarr;</button>
+          </nav>
+        </section>
+      </div>
+    }
+  }
+}

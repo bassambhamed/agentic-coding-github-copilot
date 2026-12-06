@@ -1,0 +1,17 @@
+<header class="topbar">
+  <nav class="container nav" aria-label="Navigation principale">
+    <span class="brand">MiniBank</span>
+    <a routerLink="/transfer" routerLinkActive="active" ariaCurrentWhenActive="page">Nouveau virement</a>
+    <p class="rates">
+      @for (rate of rates() | keyvalue; track rate.key) {
+        @if (rate.key !== 'EUR') {
+          <span>EUR/{{ rate.key }} {{ rate.value | number: '1.4-4' }}</span>
+        }
+      }
+    </p>
+  </nav>
+</header>
+
+<main class="container">
+  <router-outlet />
+</main>

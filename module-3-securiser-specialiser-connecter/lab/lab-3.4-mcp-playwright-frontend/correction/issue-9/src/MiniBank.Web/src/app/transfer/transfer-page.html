@@ -1,0 +1,47 @@
+<div class="page-header">
+  <h1>Nouveau virement</h1>
+</div>
+
+<div class="columns">
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="source">Compte à débiter</label>
+      <input id="source" type="text" formControlName="sourceAccountId" placeholder="Compte à débiter (ex. ACC-0001)"
+             autocomplete="off" required [attr.aria-invalid]="form.controls.sourceAccountId.invalid && form.controls.sourceAccountId.touched">
+    </div>
+    <div class="field">
+      <label for="target">Compte à créditer</label>
+      <input id="target" type="text" formControlName="targetAccountId" placeholder="Compte à créditer"
+             autocomplete="off" required [attr.aria-invalid]="form.controls.targetAccountId.invalid && form.controls.targetAccountId.touched">
+    </div>
+    <div class="field">
+      <label for="amount">Montant</label>
+      <input id="amount" type="number" step="0.01" min="0.01" formControlName="amount" placeholder="Montant"
+             required [attr.aria-invalid]="form.controls.amount.invalid && form.controls.amount.touched">
+    </div>
+    <div class="field">
+      <label for="reference">Référence (facultative)</label>
+      <input id="reference" type="text" formControlName="reference" placeholder="Référence (facultative)" autocomplete="off">
+    </div>
+    <button type="submit" [disabled]="sending()">
+      {{ sending() ? 'Envoi en cours…' : 'Envoyer le virement' }}
+    </button>
+  </form>
+
+  <div>
+    @if (error(); as message) {
+      <div role="alert" class="alert">{{ message }}</div>
+    }
+    @if (result(); as result) {
+      <section class="result" role="status" aria-labelledby="resultat">
+        <h2 id="resultat">Virement {{ result.reference }}</h2>
+        <p>Virement exécuté.</p>
+        <p>Débité : {{ result.amount | number: '1.2-2' }} {{ result.sourceCurrency }} + frais {{ result.fee | number: '1.2-2' }}</p>
+        <p>Crédité : {{ result.creditedAmount | number: '1.2-2' }} {{ result.targetCurrency }}</p>
+        @if (result.fxQuote; as quote) {
+          <p>Taux appliqué : {{ quote.rate }} ({{ quote.provider }})</p>
+        }
+      </section>
+    }
+  </div>
+</div>

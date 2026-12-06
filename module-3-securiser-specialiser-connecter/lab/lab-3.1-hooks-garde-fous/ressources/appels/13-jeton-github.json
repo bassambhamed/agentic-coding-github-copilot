@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"create","toolArgs":"{\"path\":\"scripts/publier.sh\",\"file_text\":\"#!/bin/sh\\ncurl -H \\\"Authorization: Bearer ghp_aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789\\\" https://api.github.com/user\\n\"}"}

@@ -1,0 +1,25 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+.vs/
+
+# IDE
+.idea/
+*.swp
+
+# OS
+.DS_Store
+
+# Tests et couverture
+TestResults/
+coverage-report/
+
+# Frontend et tests de parité
+node_modules/
+dist/
+.angular/
+test-results/
+playwright-report/
+.playwright-mcp/

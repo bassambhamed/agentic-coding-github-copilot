@@ -1,0 +1,14 @@
+{
+  "name": "minibank-web-parity",
+  "private": true,
+  "description": "Tests de parité entre l'ancien frontend (AngularJS) et le nouveau (Angular), et tests d'accessibilité du nouveau.",
+  "scripts": {
+    "test": "playwright test",
+    "test:ancien": "playwright test --project=ancien",
+    "test:nouveau": "playwright test --project=nouveau"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2"
+  }
+}

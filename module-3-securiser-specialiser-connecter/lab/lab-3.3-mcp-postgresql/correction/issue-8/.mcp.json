@@ -1,0 +1,22 @@
+{
+  "mcpServers": {
+    "postgres": {
+      "type": "stdio",
+      "command": "docker",
+      "args": ["run", "-i", "--rm", "-e", "DATABASE_URI", "crystaldba/postgres-mcp:0.3.0", "--access-mode=restricted"],
+      "env": {
+        "DATABASE_URI": "postgresql://mcp_readonly:${MCP_READONLY_PASSWORD}@localhost:55432/accountsdb"
+      },
+      "tools": ["list_schemas", "list_objects", "get_object_details", "execute_sql"]
+    },
+    "aspire": {
+      "type": "stdio",
+      "command": "aspire",
+      "args": ["agent", "mcp"],
+      "tools": [
+        "list_apphosts", "select_apphost", "list_resources", "list_console_logs", "list_structured_logs",
+        "list_traces", "list_trace_structured_logs", "search_docs", "get_doc"
+      ]
+    }
+  }
+}

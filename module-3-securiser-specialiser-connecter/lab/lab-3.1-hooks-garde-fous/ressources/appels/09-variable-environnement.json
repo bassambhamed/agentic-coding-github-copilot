@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"create","toolArgs":{"path":".mcp.json","file_text":"{ \"env\": { \"DATABASE_URI\": \"postgresql://mcp_readonly:${MCP_READONLY_PASSWORD}@localhost:55432/accountsdb\" } }"}}
