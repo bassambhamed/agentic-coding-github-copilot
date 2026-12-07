@@ -41,27 +41,75 @@ Si Copilot n'apparaît pas, ou si un sélecteur est vide, la licence ou une poli
 
 ### 2. Suggestions en ligne et prochaine modification (8 min)
 
-Ouvrez `src/MiniBank.Transfers/Domain/TransferFeeCalculator.cs`.
+Cette étape se passe dans l'éditeur, sans la vue Chat. Copilot y fait deux sortes de propositions, sans que vous lui demandiez rien :
 
-1. **Suggestion en ligne.** Sous la méthode `Compute`, commencez une nouvelle méthode :
+- la **suggestion en ligne** complète ce que vous êtes en train de taper, à l'endroit du curseur. Elle s'affiche en grisé ;
+- la **suggestion de prochaine modification** anticipe la modification qui découle de celle que vous venez de faire, éventuellement ailleurs dans le fichier. Une flèche dans la marge indique où elle se trouve.
+
+Vous allez provoquer l'une puis l'autre, apprendre à les accepter, les refuser ou les parcourir, puis annuler toutes vos modifications.
+
+Ouvrez `src/MiniBank.Transfers/Domain/TransferFeeCalculator.cs`. Le fichier contient une seule méthode, `Compute`, qui calcule les frais d'un virement. Vérifiez dans la barre d'état que l'icône Copilot n'indique pas de suggestions désactivées ou en pause.
+
+#### 2.1 Suggestion en ligne : écrire une méthode à partir d'un commentaire
+
+Vous allez ajouter une méthode `TotalDebit`, qui renvoie le montant débité du compte source : le montant du virement plus les frais. Vous n'en écrivez que le commentaire et le début de la signature, et Copilot propose le reste.
+
+1. Placez le curseur juste après l'accolade fermante de `Compute`, avant celle de la classe, et appuyez deux fois sur **Entrée**.
+2. Tapez au clavier ces deux lignes :
 
    ```csharp
    /// <summary>Montant total débité du compte source : le montant du virement plus les frais.</summary>
    public static decimal TotalDebit(
    ```
 
-   Copilot propose la suite en grisé :
-   - **Tab** l'accepte, **Échap** la refuse ;
-   - en survolant la suggestion, sa barre d'outils permet de parcourir les autres propositions ;
-   - pour en redemander une, ouvrez la palette de commandes (**⇧⌘P** ou **Ctrl+Maj+P**), puis **Trigger Inline Suggestion**.
-2. **Prochaine modification.** Dans la signature de `Compute`, renommez à la main le paramètre `crossCurrency` en `isCrossCurrency`, sans passer par **F2**. Copilot repère l'usage du paramètre devenu incohérent plus bas et propose de le corriger :
-   - un premier **Tab** vous y amène ;
-   - un second **Tab** accepte la correction.
+   Pendant la frappe, Copilot propose déjà de compléter le commentaire : continuez à taper sans en tenir compte. N'utilisez pas **Tab** pour indenter, car il accepterait la suggestion affichée.
+3. Arrêtez-vous après la parenthèse ouvrante et attendez une ou deux secondes. Copilot affiche la suite en grisé : les paramètres, puis souvent le corps de la méthode. **Ne l'acceptez pas tout de suite : lisez-la.**
+4. Survolez le texte grisé. Une barre d'outils apparaît, avec des flèches et un compteur (par exemple `1/3`) : parcourez les propositions et comparez-les. S'il n'y en a qu'une, c'est normal.
+5. Appuyez sur **Échap** : la suggestion disparaît. Pour en redemander une sans retaper, ouvrez la palette de commandes (**⇧⌘P** ou **Ctrl+Maj+P**) et lancez **Trigger Inline Suggestion**.
+6. Acceptez la suggestion en deux temps :
+   - **⌘→** (ou **Ctrl+→**) n'accepte que le mot suivant : appuyez deux ou trois fois et regardez le texte passer du gris au normal ;
+   - **Tab** accepte tout le reste.
 
-   Si rien ne s'affiche, vérifiez le paramètre `github.copilot.nextEditSuggestions.enabled`.
-3. **Revenir à l'état d'origine.** Dans la palette de commandes, lancez **File: Revert File**. L'onglet ne doit plus être marqué comme modifié.
+   Si la suggestion s'arrête à la signature, passez à la ligne : Copilot propose alors le corps, que vous acceptez de la même façon.
+7. Relisez ce que vous avez accepté, comme le code d'un collègue :
+   - la méthode réutilise-t-elle `Compute`, ou recalcule-t-elle les frais elle-même ?
+   - ses paramètres suffisent-ils pour calculer les frais ?
+   - le code compile-t-il ? Aucun soulignement rouge ne doit apparaître.
 
-Dans la fiche, notez pour chaque suggestion ce qui l'a déclenchée, et si vous l'auriez acceptée sans la relire.
+#### 2.2 Prochaine modification : laisser Copilot terminer un renommage
+
+Vous allez renommer un paramètre à moitié, à la main, et observer Copilot proposer la suite.
+
+1. Dans la signature de `Compute`, double-cliquez sur `crossCurrency` pour le sélectionner, puis tapez `isCrossCurrency`.
+
+   N'utilisez pas **F2** (**Rename Symbol**) : cette commande renomme toutes les occurrences d'un coup, et il ne resterait rien à proposer à Copilot.
+2. Le paramètre porte désormais un nouveau nom, mais le corps de la méthode utilise encore l'ancien : `crossCurrency` est souligné en rouge dans `if (!crossCurrency)`. Une flèche apparaît dans la marge de gauche : Copilot a une modification à proposer.
+3. Appuyez une première fois sur **Tab** : le curseur saute à la modification proposée, qui s'affiche dans l'éditeur. Lisez-la.
+4. Appuyez une seconde fois sur **Tab** pour l'accepter, ou sur **Échap** pour la refuser. Après acceptation, le soulignement rouge disparaît.
+5. Si une autre flèche apparaît, examinez la proposition suivante de la même façon. Par exemple, Copilot peut proposer de renommer aussi le paramètre de `TotalDebit`. Est-ce nécessaire au code, ou seulement une question de cohérence ? Acceptez ou refusez en connaissance de cause.
+
+Si aucune flèche n'apparaît, ouvrez les paramètres (**⌘,** ou **Ctrl+,**), cherchez `github.copilot.nextEditSuggestions.enabled`, cochez-le, puis recommencez le renommage.
+
+> **À retenir.** Pour un simple renommage, **F2** reste le bon outil, car il est exact et exhaustif. La suggestion de prochaine modification sert surtout quand la suite d'une modification ne se déduit pas mécaniquement, comme ajouter un champ puis l'utiliser.
+
+#### 2.3 Revenir à l'état d'origine
+
+Le fichier n'a jamais été enregistré : il suffit d'abandonner les modifications.
+
+1. Dans la palette de commandes, lancez **File: Revert File**.
+2. Vérifiez que l'onglet n'est plus marqué comme modifié (pas de point à côté du nom), et que `TotalDebit` et `isCrossCurrency` ont disparu.
+
+Si vous avez enregistré le fichier entre-temps, **Revert File** ne suffit plus : prévenez le formateur avant de passer au lab 1.2.
+
+#### À reporter dans la fiche
+
+Remplissez le tableau « Étape 2 » de la fiche, une ligne par suggestion :
+
+- **Ce qui l'a déclenchée :** pour la suggestion en ligne, le commentaire et le début de signature que vous avez tapés ; pour la prochaine modification, votre renommage à la main. Précisez ce que vous avez observé ;
+- **Acceptée ?** : oui, non ou en partie, et pourquoi ;
+- **L'auriez-vous acceptée sans la relire ?** : justifiez d'une phrase, d'après ce que votre relecture a montré.
+
+Cochez enfin la case « `File: Revert File` lancé ».
 
 ### 3. Expliquer un calcul : sans contexte, puis avec (10 min)
 
