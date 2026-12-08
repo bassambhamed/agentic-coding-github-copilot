@@ -7,7 +7,7 @@
 
 ## 1. Finalité pédagogique
 
-L’objectif n’est pas de faire développer MiniBank « from scratch ». MiniBank a déjà été préparée dans les labs 1.1 à 1.3. Le TP 1.4 consiste à transformer cette application locale en dépôt GitHub privé, à y publier un backlog de 11 Issues, puis à faire traiter les deux premières Issues par Copilot selon deux surfaces différentes :
+Le TP part du dossier applicatif MiniBank fourni dans le dépôt pédagogique ; il ne suppose pas que les labs 1.1, 1.2 et 1.3 ont été réalisés. Les apprenants découvrent l’application existante, initialisent eux-mêmes un nouveau repository Git, ajoutent une documentation d’architecture générée à partir du code, puis publient le backlog de 11 Issues défini dans le YAML. Ils font ensuite traiter les deux premières Issues par Copilot selon deux surfaces différentes :
 
 - Issue #1 : VS Code, mode Agent ;
 - Issue #2 : Copilot CLI.
@@ -18,10 +18,10 @@ Les apprenants expérimentent un cycle logiciel complet : besoin métier → Iss
 
 ### Pré-requis apprenant
 
-- Labs 1.1, 1.2 et 1.3 terminés.
-- Le nouveau dossier de travail `minibank/` a été créé en copiant uniquement `application-minibank/` (voir section 3).
-- MiniBank arrêtée, ouverte à la racine de ce nouveau dossier dans le terminal/VS Code.
-- Le commit initial est créé et `git status --short` ne retourne rien.
+- Le dépôt pédagogique `agentic-coding-github-copilot` est accessible pour récupérer le dossier `application-minibank/`. Les labs 1.1, 1.2 et 1.3 ne sont pas des prérequis.
+- Le dossier de travail MiniBank a été créé en copiant uniquement le contenu de `application-minibank/` (voir section 3).
+- MiniBank est ouverte à la racine du dossier de travail dans le terminal/VS Code.
+- Le repository Git local est initialisé, le commit initial est poussé et `git status --short` ne retourne rien.
 - .NET 10 installé et MiniBank compilable.
 - GitHub CLI `gh` installée et authentifiée sur le compte de l’organisation d’atelier.
 - Accès à l’organisation GitHub d’atelier et droit de créer un dépôt privé.
@@ -56,22 +56,16 @@ git clone --branch main --depth 1 \
 
 Le dépôt source est disponible dans le dossier `agentic-coding-github-copilot`. Il sert uniquement à récupérer les fichiers MiniBank ; il ne sera pas poussé vers le nouveau repository.
 
-### 3.2 Créer le nouveau repository et copier manuellement MiniBank
+### 3.2 Créer le repository GitHub et copier manuellement MiniBank
 
 1. Sur GitHub, créer un **nouveau repository privé** nommé, par exemple, `minibank-<login>`. Le créer vide : ne pas initialiser avec un README, un `.gitignore` ou une licence.
-2. Copier l’URL HTTPS du nouveau repository, puis le cloner dans le répertoire de travail :
-
-```bash
-git clone <URL_HTTPS_DU_NOUVEAU_REPOSITORY>
-```
-
-Git crée automatiquement le dossier local `minibank-<login>` : aucune commande `mkdir` n’est nécessaire.
-
-3. Ouvrir côte à côte, dans l’explorateur de fichiers, les deux emplacements suivants :
+2. Copier l’URL HTTPS du nouveau repository et la conserver pour l’étape de configuration du remote.
+3. Dans l’explorateur de fichiers, créer un dossier de travail local nommé `minibank-<login>` (ou choisir un dossier de travail déjà disponible).
+4. Ouvrir côte à côte, dans l’explorateur de fichiers, les deux emplacements suivants :
    - **Source :** `agentic-coding-github-copilot/application-minibank/`
-   - **Destination :** `minibank-<login>/` (le clone du nouveau repository)
-4. Dans le dossier source, afficher les fichiers cachés, sélectionner **tout le contenu** de `application-minibank` (y compris `.gitignore` et les autres fichiers de configuration cachés), puis copier-coller manuellement ce contenu directement dans le dossier destination.
-5. Ne pas copier le dossier `.git` s’il existe dans la source. Ne pas copier le dossier parent `application-minibank` lui-même : copier uniquement ce qu’il contient.
+   - **Destination :** le dossier local `minibank-<login>/`
+5. Dans le dossier source, afficher les fichiers cachés, sélectionner **tout le contenu** de `application-minibank` (y compris `.gitignore` et les autres fichiers de configuration cachés), puis copier-coller manuellement ce contenu directement dans le dossier destination.
+6. Ne pas copier le dossier `.git` s’il existe dans la source. Ne pas copier le dossier parent `application-minibank` lui-même : copier uniquement ce qu’il contient.
 
 Après la copie, le fichier de backlog doit se trouver directement à cet emplacement dans le nouveau repository :
 
@@ -79,7 +73,7 @@ Après la copie, le fichier de backlog doit se trouver directement à cet emplac
 scripts/issues.yaml
 ```
 
-Contrôler le résultat depuis le terminal :
+Contrôler le résultat depuis un terminal ouvert dans le dossier destination :
 
 ```bash
 cd minibank-<login>
@@ -88,25 +82,70 @@ ls -la
 find . -maxdepth 2 -type f | sort | head -80
 ```
 
-Le nouveau dossier doit contenir les fichiers de MiniBank (solution, sources, scripts, documentation et configuration du projet), mais ne doit pas contenir `module-1-piloter-copilot/`, `module-2-...`, les autres applications ou les ressources générales du parcours.
+Le nouveau dossier doit contenir les fichiers de MiniBank (solution, sources, scripts, configuration et ressources applicatives), mais ne doit pas contenir `module-1-piloter-copilot/`, `module-2-...`, les autres applications ou les ressources générales du parcours.
 
 > **À ne pas faire :** ne pas pousser le clone du dépôt de formation comme repository MiniBank. Ne pas copier le dossier `.git` du dépôt source. La copie des fichiers de MiniBank se fait manuellement dans l’explorateur de fichiers ; aucune commande `mkdir`, `rsync` ou script de copie n’est utilisée.
 
-### 3.3 Versionner MiniBank et le fichier des Issues dès le premier commit
+### 3.3 Initialiser Git, créer la documentation d’architecture et effectuer le premier push
 
-Le dossier `minibank-<login>/` est le clone du nouveau repository GitHub vide : son dossier `.git` et son remote `origin` existent déjà. Il ne faut donc **pas** relancer `git init`.
+Le dossier de destination est une simple copie de fichiers : il ne contient pas encore de repository Git. Il faut donc **initialiser Git avec `git init`**. Contrairement au scénario où l’on clone un repository vide, ici `git init` est nécessaire.
 
-Le fichier `scripts/issues.yaml` est copié avec le reste de MiniBank et doit être inclus tel quel dans ce premier commit. **Ne pas le recréer, le déplacer, le réécrire ou demander à Copilot de le générer.** Il constitue la source de référence du backlog ; les véritables Issues GitHub seront créées à l'étape A à partir de ce fichier.
+Depuis la racine de `minibank-<login>` :
+
+```bash
+git init
+git branch -M main
+git status --short
+```
+
+#### Créer `docs/architecture.md` avec Copilot
+
+Le fichier `docs/architecture.md` n’est pas fourni dans le dossier MiniBank. Il doit être créé pendant ce TP, après une première exploration du code et avant le commit initial. Cette étape ne dépend pas des labs 1.1, 1.2 ou 1.3.
+
+Lancer Copilot CLI à la racine du projet :
+
+```bash
+copilot
+```
+
+Lui demander d’analyser le code réellement présent et de produire une documentation d’architecture. Le dossier `docs/` peut être créé par Copilot si nécessaire ; ne pas inventer l’architecture ni ajouter de composants qui ne figurent pas dans le code :
+
+```text
+Analyse le projet MiniBank présent dans le repository courant.
+Crée le fichier docs/architecture.md (crée le dossier docs s'il n'existe pas).
+La documentation doit décrire uniquement ce que tu peux vérifier dans le code :
+- les projets et leurs responsabilités ;
+- le point d'entrée et les principaux composants ;
+- les flux principaux entre les composants ;
+- les dépendances externes et les technologies réellement utilisées ;
+- un diagramme Mermaid de l'architecture.
+Pour chaque élément incertain, indique explicitement qu'il reste à confirmer.
+Ne modifie aucun fichier de code, de configuration ou de test. Ne crée pas de fichier supplémentaire.
+Avant d'écrire le fichier, présente-moi les constats et le plan de la documentation.
+```
+
+Relire les constats et le diagramme proposés, puis autoriser la création du seul fichier `docs/architecture.md`. Vérifier ensuite le fichier dans VS Code ou avec :
+
+```bash
+cat docs/architecture.md
+```
+
+Si Copilot propose de modifier le code applicatif ou de créer d’autres fichiers, refuser ces modifications. L’objectif est uniquement de documenter l’existant.
+
+#### Vérifier, committer et pousser
+
+Le fichier `scripts/issues.yaml` doit être inclus tel quel dans le premier commit. **Ne pas le recréer, le déplacer, le réécrire ou demander à Copilot de le générer.** Il constitue la source de référence du backlog ; les véritables Issues GitHub seront créées plus tard à partir de ce fichier.
 
 ```bash
 git status --short
 git add .
 git status --short
 git commit -m "chore: initialiser le projet MiniBank"
+git remote add origin <URL_HTTPS_DU_NOUVEAU_REPOSITORY>
 git push -u origin main
 ```
 
-Avant le commit, parcourir `git status --short` et vérifier que `scripts/issues.yaml` figure bien parmi les fichiers à versionner et qu’aucun fichier personnel, secret, fichier temporaire ou répertoire non lié à MiniBank n’est inclus. Si un fichier sensible est présent, l’exclure et vérifier le `.gitignore` avant de continuer.
+Avant le commit, parcourir `git status --short` et vérifier que `scripts/issues.yaml` et `docs/architecture.md` figurent bien parmi les fichiers à versionner et qu’aucun fichier personnel, secret, fichier temporaire ou répertoire non lié à MiniBank n’est inclus. Si un fichier sensible est présent, l’exclure et vérifier le `.gitignore` avant de continuer.
 
 Valider localement le projet :
 
@@ -118,7 +157,7 @@ Si le nom ou l’emplacement de la solution diffère dans la copie, utiliser le 
 
 ### 3.4 Vérifier le dépôt distant et l’authentification
 
-Le repository GitHub privé a déjà été créé à l’étape 3.2 et cloné localement. Vérifier l’authentification et le remote :
+Le repository GitHub privé a été créé à l’étape 3.2, puis relié au repository local initialisé avec `git init` à l’étape 3.3. Vérifier l’authentification et le remote :
 
 ```bash
 gh auth status
@@ -126,7 +165,7 @@ git remote -v
 git status
 ```
 
-Le remote `origin` doit pointer vers le nouveau repository privé `minibank-<login>`. Le premier push de la branche `main` est effectué à l’étape 3.3 après validation du commit initial.
+Le remote `origin` doit pointer vers le nouveau repository privé `minibank-<login>`. Le premier push de la branche `main` a été effectué à l’étape 3.3 après validation du commit initial.
 
 À ce stade, le dépôt local MiniBank est prêt, avec son propre historique Git. Le dépôt distant contient déjà l’application MiniBank **et le fichier `scripts/issues.yaml` versionné dans le commit initial**. Il ne reste qu’à transformer les définitions YAML en véritables labels et Issues GitHub.
 
@@ -217,7 +256,7 @@ ni issue de test, ni pull request.
 !gh repo view --web
 ```
 
-8. Observer `docs/architecture.md` et son diagramme Mermaid sur GitHub, puis quitter Copilot CLI :
+8. Observer `docs/architecture.md` et son diagramme Mermaid sur GitHub (ce fichier a été créé pendant la préparation du repository, avant le commit initial), puis quitter Copilot CLI :
 
 ```text
 /exit
@@ -409,7 +448,7 @@ dotnet test --solution MiniBank.slnx
 
 ## 9. Limites et points d’attention
 
-- Le TP 1.4 n’est pas un exercice de création de MiniBank from scratch : l’application est préparée dans les labs précédents.
+- Le TP 1.4 ne demande pas de développer MiniBank from scratch : il utilise le dossier applicatif fourni dans le dépôt pédagogique. En revanche, il ne suppose pas que les labs 1.1, 1.2 et 1.3 ont été réalisés ; la documentation d’architecture est créée pendant ce TP à partir du code existant.
 - Le backlog comporte 11 Issues, mais seules #1 et #2 sont traitées dans ce TP.
 - Le fichier YAML est un **fichier de données** : sa présence ne crée pas automatiquement les Issues. C’est Copilot CLI, guidé par le prompt du lab et utilisant `gh`, qui lit le fichier et exécute les créations.
 - La fusion reste une décision humaine. L’agent propose et prépare ; l’apprenant vérifie et décide.
