@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"edit","toolArgs":{"path":"src/MiniBank.AppHost/AppHost.cs","old_str":"var builder = DistributedApplication.CreateBuilder(args);","new_str":"var builder = DistributedApplication.CreateBuilder(args);\n"}}

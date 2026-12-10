@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"bash","toolArgs":{"command":"mkdir -p tests/MiniBank.Transfers.Tests/Support && cp .github/skills/integration-tests/modeles/FakeAccountsClient.cs tests/MiniBank.Transfers.Tests/Support/","description":"Copier un gabarit de test"}}

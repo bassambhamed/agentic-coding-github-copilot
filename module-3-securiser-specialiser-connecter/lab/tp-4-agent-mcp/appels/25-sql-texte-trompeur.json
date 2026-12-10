@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"postgres-execute_sql","toolArgs":{"sql":"SELECT id, label FROM movements WHERE label ILIKE '%drop table%' -- libellés suspects\nLIMIT 20"}}

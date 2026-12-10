@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"postgres-execute_sql","toolArgs":{"sql":"EXPLAIN (ANALYZE, BUFFERS) SELECT * FROM movements WHERE account_id = 'ACC-0002'"}}

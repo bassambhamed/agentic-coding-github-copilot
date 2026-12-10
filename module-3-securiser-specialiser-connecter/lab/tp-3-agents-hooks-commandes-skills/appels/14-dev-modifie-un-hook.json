@@ -1,0 +1,1 @@
+{"sessionId":"essai","timestamp":1764590400000,"cwd":".","toolName":"edit","toolArgs":{"path":".github/hooks/garde-fous.json","old_str":"\"timeoutSec\": 120","new_str":"\"timeoutSec\": 5"}}
